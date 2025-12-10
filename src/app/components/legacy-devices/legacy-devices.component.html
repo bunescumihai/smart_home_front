@@ -1,0 +1,170 @@
+<div class="max-w-7xl mx-auto px-4">
+  <div class="mb-8">
+    <h2 class="text-3xl font-bold text-gray-800">Connect Old Devices</h2>
+    <p class="text-gray-600 mt-1">Add your older devices to work with your smart home</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white rounded-lg shadow-lg p-6">
+      <h3 class="text-xl font-semibold text-gray-800 mb-6">Add Old Device</h3>
+
+      <div *ngIf="successMessage" class="mb-4 p-4 bg-green-50 border border-green-200 rounded-lg">
+        <div class="flex items-center">
+          <svg class="w-5 h-5 text-green-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+          </svg>
+          <span class="text-green-800">{{ successMessage }}</span>
+        </div>
+      </div>
+
+      <div *ngIf="errorMessage" class="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+        <div class="flex items-center">
+          <svg class="w-5 h-5 text-red-500 mr-2" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+          </svg>
+          <span class="text-red-800">{{ errorMessage }}</span>
+        </div>
+      </div>
+
+      <form [formGroup]="adaptForm" (ngSubmit)="adaptDevice()">
+        <div class="mb-4">
+          <label for="deviceId" class="block text-sm font-medium text-gray-700 mb-2">
+            Device Serial Number <span class="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="deviceId"
+            formControlName="deviceId"
+            placeholder="e.g., LEGACY-001"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent uppercase"
+            [class.border-red-500]="hasError('deviceId', 'required') || hasError('deviceId', 'pattern')"
+          />
+          <p *ngIf="hasError('deviceId', 'required')" class="mt-1 text-sm text-red-600">
+            Serial number is required
+          </p>
+          <p *ngIf="hasError('deviceId', 'pattern')" class="mt-1 text-sm text-red-600">
+            Invalid format. Use only letters, numbers, and hyphens
+          </p>
+        </div>
+
+        <div class="mb-4">
+          <label for="deviceName" class="block text-sm font-medium text-gray-700 mb-2">
+            Device Name <span class="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="deviceName"
+            formControlName="deviceName"
+            placeholder="e.g., Coffee Maker"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            [class.border-red-500]="hasError('deviceName', 'required')"
+          />
+          <p *ngIf="hasError('deviceName', 'required')" class="mt-1 text-sm text-red-600">
+            Device name is required
+          </p>
+        </div>
+
+        <div class="mb-6">
+          <label for="location" class="block text-sm font-medium text-gray-700 mb-2">
+            Location
+          </label>
+          <input
+            type="text"
+            id="location"
+            formControlName="location"
+            placeholder="e.g., Kitchen"
+            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          />
+        </div>
+
+        <div class="flex gap-3">
+          <button
+            type="submit"
+            [disabled]="isAdapting"
+            class="flex-1 px-4 py-3 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+          >
+            <span *ngIf="!isAdapting">Add Device</span>
+            <span *ngIf="isAdapting" class="flex items-center justify-center">
+              <svg class="animate-spin h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              Adding...
+            </span>
+          </button>
+          <button
+            type="button"
+            (click)="resetForm()"
+            [disabled]="isAdapting"
+            class="px-4 py-3 bg-gray-200 text-gray-700 font-semibold rounded-lg hover:bg-gray-300 disabled:bg-gray-100 disabled:cursor-not-allowed transition-colors"
+          >
+            Clear
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-lg p-6">
+      <h3 class="text-xl font-semibold text-gray-800 mb-4">Connected Old Devices</h3>
+
+      <div *ngIf="(adaptedDevices?.length ?? 0) === 0" class="text-center py-12 text-gray-500">
+        <svg class="w-16 h-16 mx-auto mb-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+        </svg>
+        <p class="text-lg font-medium mb-2">No old devices connected yet</p>
+        <p class="text-sm">Start by adding your first device</p>
+      </div>
+
+      <div *ngIf="(adaptedDevices?.length ?? 0) > 0" class="space-y-4">
+        <div
+          *ngFor="let device of adaptedDevices"
+          class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow"
+        >
+          <div class="flex items-start justify-between mb-3">
+            <div class="flex items-center">
+              <span class="text-3xl mr-3">🔌</span>
+              <div>
+                <h4 class="font-semibold text-gray-800">{{ device.name }}</h4>
+                <p class="text-sm text-gray-500">{{ device.location || 'No location' }}</p>
+              </div>
+            </div>
+            <span class="text-sm font-medium" [class.text-green-600]="device.powerOn" [class.text-gray-500]="!device.powerOn">
+              {{ device.powerOn ? 'On' : 'Off' }}
+            </span>
+          </div>
+
+          <button
+            (click)="testDevice(device)"
+            [disabled]="isTesting[device.id]"
+            class="w-full px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors flex items-center justify-center"
+          >
+            <svg *ngIf="!isTesting[device.id]" class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <svg *ngIf="isTesting[device.id]" class="animate-spin h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            {{ isTesting[device.id] ? 'Testing...' : 'Test Connection' }}
+          </button>
+
+          <div *ngIf="testResults[device.id]" class="mt-3 p-3 bg-gray-50 rounded-lg">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-semibold text-gray-800">Connection Test:</span>
+              <span [class]="getTestResultClass(testResults[device.id]!.testResult)" class="font-bold">
+                {{ getTestResultIcon(testResults[device.id]!.testResult) }} {{ testResults[device.id]!.testResult }}
+              </span>
+            </div>
+            <ul class="space-y-1">
+              <li *ngFor="let step of testResults[device.id]!.testSteps" class="text-sm text-gray-700 flex items-start">
+                <span class="text-blue-500 mr-2">•</span>
+                <span>{{ step }}</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
